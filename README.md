@@ -1,1 +1,1 @@
-# Algo-Project-Treaps
+# Algo Project
