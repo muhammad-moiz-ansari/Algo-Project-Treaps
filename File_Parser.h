@@ -9,7 +9,8 @@
 using json = nlohmann::json;
 using namespace std;
 
-void parseRedditZST(vector<Post>& posts, BST& bst, string filename, int scan_limit)
+template<typename T>
+void parseRedditZST(vector<Post>& posts, T& tree, string filename, int scan_limit)
 {
     // Setup ZSTD decompressor
     ZSTD_DStream* dstream = ZSTD_createDStream();
@@ -70,10 +71,10 @@ void parseRedditZST(vector<Post>& posts, BST& bst, string filename, int scan_lim
                     // Parse JSON line
                     json j = json::parse(line);
                     //posts.emplace_back(j["id"].get<string>(), j["created_utc"].get<long long>(), j["score"].get<int>());
-					bst.addPost(j["id"].get<string>(), j["created_utc"].get<long long>(), j["score"].get<int>());
+					tree.addPost(j["id"].get<string>(), j["created_utc"].get<long long>(), j["score"].get<int>());
 
                     count++;
-                    if (count % 100000 == 0)
+                    if (count % 100 == 0)
                         cout << count << endl;
                 }
                 catch (json::exception& e) {
@@ -95,7 +96,8 @@ void parseRedditZST(vector<Post>& posts, BST& bst, string filename, int scan_lim
     cout << "Rows scanned: " << count << endl;
 }
 
-void parseCSV(vector<Post>& posts, BST& bst, string filename, int scan_limit)
+template<typename T>
+void parseCSV(vector<Post>& posts, T& tree, string filename, int scan_limit)
 {
     ifstream file(filename);
 
@@ -118,11 +120,11 @@ void parseCSV(vector<Post>& posts, BST& bst, string filename, int scan_limit)
         if (row.size() >= 3)
         {
             //posts.emplace_back(row[0], stoll(row[1]), stoi(row[2]));
-			bst.addPost(row[0], stoll(row[1]), stoi(row[2]));
+			tree.addPost(row[0], stoll(row[1]), stoi(row[2]));
         }
 
         count++;
-        if (count % 100000 == 0)
+        if (count % 100 == 0)
             cout << count << endl;
     }
 }

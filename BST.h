@@ -213,4 +213,10 @@ public:
 		inorder(root);
 		cout << endl;
 	}
+
+	~BST()
+	{
+		while (root)
+			remove(root->data.timestamp, root);
+	}
 };

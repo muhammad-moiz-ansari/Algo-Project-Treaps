@@ -13,7 +13,7 @@ using namespace std::chrono;
 #define TREE_TESTING 100
 
 int scan_limit = MAX_LIMIT;
-int scan_option = 4;
+int scan_option = 3;
 /*
 --- Scan Options ---
 1. MAX_LIMIT
@@ -32,8 +32,6 @@ int main()
 	string csvfilename = "small_set.csv";
 	string csvfilepath = dataset_path + csvfilename;
 	vector<Post> posts;
-	BST bst;
-	Treap treap;
 
 	// Choosing scan limit
 	if (scan_option == 1)
@@ -45,29 +43,53 @@ int main()
 	else //if (scan_option == 4)
 		scan_limit = TREE_TESTING;
 
+	/////////////////////////////////////////////////////////
 	// CSV Scanning
 	{
+		BST bst1;
 		Timer t1("CSV Scan");
-		parseCSV(posts, bst, csvfilepath, scan_limit);
+		//parseCSV<BST>(posts, bst1, csvfilepath, scan_limit);
+		cout << "----- BST Inorder Print (CSV) -----" << endl;
+		bst1.printin();
 	}
-	cout << "----- BST Inorder Print (CSV) -----" << endl;
-	bst.printin();
+	
 
-	BST bst2;	// New BST for ZST scanning
 	// ZST Scanning
 	{
+		BST bst2;
 		Timer t2("ZST Scan");
-		parseRedditZST(posts, bst2, zstfilepath, scan_limit);
+		parseRedditZST<BST>(posts, bst2, zstfilepath, scan_limit);
+		cout << "----- BST Inorder Print (ZST) -----" << endl;
+		bst2.printin();
 	}
-	cout << "----- BST Inorder Print (ZST) -----" << endl;
-	bst2.printin();
+	
 
+	/////////////////////////////////////////////////////////
+	// CSV Scanning
+	{
+		Treap treap1;
+		Timer t3("CSV Scan");
+		parseCSV<Treap>(posts, treap1, csvfilepath, scan_limit);
+		cout << "----- Treap Inorder Print (CSV) -----" << endl;
+		treap1.printin();
+	}
+	
+
+	// ZST Scanning
+	{
+		Treap treap2;
+		Timer t4("ZST Scan");
+		parseRedditZST<Treap>(posts, treap2, zstfilepath, scan_limit);
+		cout << "----- Treap Inorder Print (ZST) -----" << endl;
+		treap2.printin();
+	}
+	
 
 	if (!posts.empty())
 		for (int i = 0; i < scan_limit; ++i)
 		{
 			//cout << posts[i].postid << " | " << posts[i].score << " | " << posts[i].timestamp << endl;
 		}
-	
-  return 0;
+
+	return 0;
 }

@@ -46,14 +46,35 @@ public:
 	// Increase the like count; does not affect structure.
 	void likePost(string postid)
 	{
-		id_map[postid]->data.score += 1;
+		auto it = id_map.find(postid);
+		if (it == id_map.end())	// if id not found
+			return;
+
+		// Hashmap key in it->first and value in it->second
+		TreapNode* node = it->second;
+		node->data.score += 1;
+
+		// Re-Heapify
+		reheapify(root, node->data.timestamp);
+
+		// Refind the post liked, maybe the node has changed
+		id_map[postid] = find(root, node->data.timestamp);
 	}
 
 	//Remove a post by ID
 	void deletePost(string postid)
 	{
-		long long timestamp = id_map[postid]->data.timestamp;
-		remove(timestamp, root);
+		auto it = id_map.find(postid);
+		if (it == id_map.end())	// if id not found
+			return;
+
+		// Hashmap key in it->first and value in it->second
+		TreapNode* node = it->second;
+		long long timestamp = node->data.timestamp;
+
+		pushDown(root, timestamp);
+		removeNode(root, timestamp);
+
 		id_map.erase(postid);
 	}
 
@@ -124,6 +145,84 @@ public:
 		root = K;
 	}
 
+	void reheapify(TreapNode*& curr, long long timestamp)
+	{
+		if (!curr || curr->data.timestamp == timestamp)
+			return;
+		if (timestamp < curr->data.timestamp)
+		{
+			reheapify(curr->left, timestamp);
+			if (curr->left && curr->left->data.score > curr->data.score)
+				rightRotation(curr);
+		}
+		else
+		{
+			reheapify(curr->right, timestamp);
+			if (curr->right && curr->right->data.score > curr->data.score)
+				leftRotation(curr);
+		}
+	}
+
+	// For deletion
+	void pushDown(TreapNode*& curr, long long timestamp)
+	{
+		if (!curr)
+			return;
+
+		if (curr->data.timestamp == timestamp)
+		{
+			if (!curr->left && !curr->right)	//Leafnode
+				return;
+
+			// Rotating with child with higher priority (Bring higher priority child upper)
+			if (!curr->left)	// Null will have lower priority
+			{
+				leftRotation(curr);
+				pushDown(curr->left, timestamp);
+			}
+			else if (!curr->right)
+			{
+				rightRotation(curr);
+				pushDown(curr->right, timestamp);
+			}
+			else
+			{
+				if (curr->left->data.score >= curr->right->data.score)
+				{
+					rightRotation(curr);
+					pushDown(curr->right, timestamp);
+				}
+				else
+				{
+					leftRotation(curr);
+					pushDown(curr->left, timestamp);
+				}
+			}
+
+		}
+		else if (timestamp < curr->data.timestamp)
+			pushDown(curr->left, timestamp);
+		else
+			pushDown(curr->right, timestamp);
+	}
+
+	// For deletion
+	void removeNode(TreapNode*& curr, long long timestamp)
+	{
+		if (!curr)
+			return;
+		if (curr->data.timestamp == timestamp)
+		{
+			delete curr;
+			curr = NULL;
+			return;
+		}
+		else if (timestamp < curr->data.timestamp)
+			removeNode(curr->left, timestamp);
+		else
+			removeNode(curr->right, timestamp);
+	}
+
 	TreapNode* insert(TreapNode*& root, Post p)
 	{
 		if (!root)
@@ -146,60 +245,19 @@ public:
 		return root;
 	}
 
-	void make_del(TreapNode*& root)
-	{
-		TreapNode* temp = root;
-		if (!root->right)
-		{
-			root = root->left;
-			delete temp;
-		}
-		else if (!root->left)
-		{
-			root = root->right;
-			delete temp;
-		}
-		else
-		{
-			temp = root->right;
-			while (temp && temp->left)
-				temp = temp->left;
-			root->data.timestamp = temp->data.timestamp;
-			remove(temp->data.timestamp, root->right);
-		}
-	}
-
 	void remove(long long key, TreapNode*& root)
 	{
-		if (!root)
-			return;
-
-		if (key < root->data.timestamp)
-			remove(key, root->left);
-		else if (key > root->data.timestamp)
-			remove(key, root->right);
-		else
-			make_del(root);
+		// will impement if needed
 	}
 
-	TreapNode* find(long long key, TreapNode*& root)
+	TreapNode* find(TreapNode*& root, long long key)
 	{
 		if (!root || root->data.timestamp == key)
 			return root;
 		else if (key < root->data.timestamp)
-			find(key, root->left);
+			return find(root->left, key);
 		else
-			find(key, root->right);
-	}
-
-	TreapNode* findByID(long long key, TreapNode*& root, const string& id)
-	{
-		if (!root || root->data.postid == id)
-			return root;
-		else if (key < root->data.timestamp)
-			findByID(key, root->left, id);
-		else
-			findByID(key, root->right, id);
+			return find(root->right, key);
 	}
 
 	void preorder(TreapNode* root)
@@ -236,5 +294,10 @@ public:
 		cout << endl;
 		inorder(root);
 		cout << endl;
+	}
+	~Treap()
+	{
+		while(root)
+			deletePost(root->data.postid);
 	}
 };
