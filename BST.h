@@ -37,20 +37,20 @@ public:
 	//////////////////////////////////////////////
 
 	// Insert a post into BST, ordered by Timestamp.
-	void addPost(string postid, long long timestamp, int score)	
+	void addPost(const string& postid, const long long& timestamp, const int& score)	
 	{
 		Post p(postid, timestamp, score);
 		id_map[postid] = insert(root, p);
 	}
 
 	// Increase the like count; does not affect structure.
-	void likePost(string postid)	
+	void likePost(const string& postid)	
 	{
 		id_map[postid]->data.score += 1;
 	}
 
 	//Remove a post by ID
-	void deletePost(string postid)	
+	void deletePost(const string& postid)	
 	{
 		long long timestamp = id_map[postid]->data.timestamp;
 		remove(timestamp, root);
@@ -109,7 +109,7 @@ public:
 	//                                 //
 	/////////////////////////////////////
 
-	BSTNode* insert(BSTNode*& root, Post p)
+	BSTNode* insert(BSTNode*& root, Post& p)
 	{
 		if (!root)
 		{
@@ -145,7 +145,7 @@ public:
 		}
 	}
 
-	void remove(long long key, BSTNode*& root)
+	void remove(const long long& key, BSTNode*& root)
 	{
 		if (!root)
 			return;
@@ -158,7 +158,7 @@ public:
 			make_del(root);
 	}
 
-	BSTNode* find(long long key, BSTNode*& root)
+	BSTNode* find(const long long& key, BSTNode*& root)
 	{
 		if (!root || root->data.timestamp == key)
 			return root;
@@ -168,7 +168,7 @@ public:
 			find(key, root->right);
 	}
 
-	BSTNode* findByID(long long key, BSTNode*& root, const string& id)
+	BSTNode* findByID(const long long& key, BSTNode*& root, const string& id)
 	{
 		if (!root || root->data.postid == id)
 			return root;

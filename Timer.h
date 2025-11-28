@@ -12,7 +12,7 @@ private:
     string operation_name;
 
 public:
-    Timer(string op_name)
+    Timer(const string& op_name)
     {
         operation_name = op_name;
         start_time = high_resolution_clock::now();

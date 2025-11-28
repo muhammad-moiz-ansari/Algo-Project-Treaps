@@ -48,7 +48,7 @@ int main()
 	{
 		BST bst1;
 		Timer t1("CSV Scan");
-		//parseCSV<BST>(posts, bst1, csvfilepath, scan_limit);
+		parseCSV<BST>(posts, bst1, csvfilepath, scan_limit);
 		cout << "----- BST Inorder Print (CSV) -----" << endl;
 		bst1.printin();
 	}

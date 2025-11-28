@@ -10,7 +10,7 @@ using json = nlohmann::json;
 using namespace std;
 
 template<typename T>
-void parseRedditZST(vector<Post>& posts, T& tree, string filename, int scan_limit)
+void parseRedditZST(vector<Post>& posts, T& tree, const string& filename, const int& scan_limit)
 {
     // Setup ZSTD decompressor
     ZSTD_DStream* dstream = ZSTD_createDStream();
@@ -78,7 +78,8 @@ void parseRedditZST(vector<Post>& posts, T& tree, string filename, int scan_limi
                         cout << count << endl;
                 }
                 catch (json::exception& e) {
-                    cout << "Skip malformed JSON lines";
+                    //if (count % 1000 == 0)
+                        cout << "Skip malformed JSON lines";
                     continue;
                 }
             }
@@ -97,7 +98,7 @@ void parseRedditZST(vector<Post>& posts, T& tree, string filename, int scan_limi
 }
 
 template<typename T>
-void parseCSV(vector<Post>& posts, T& tree, string filename, int scan_limit)
+void parseCSV(vector<Post>& posts, T& tree, const string& filename, const int& scan_limit)
 {
     ifstream file(filename);
 
@@ -124,7 +125,7 @@ void parseCSV(vector<Post>& posts, T& tree, string filename, int scan_limit)
         }
 
         count++;
-        if (count % 100 == 0)
+        //if (count % 100 == 0)
             cout << count << endl;
     }
 }

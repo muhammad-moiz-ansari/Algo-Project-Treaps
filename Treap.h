@@ -19,7 +19,6 @@ public:
 	}
 };
 
-
 class Treap
 {
 public:
@@ -37,14 +36,14 @@ public:
 	//////////////////////////////////////////////
 
 	// Insert a post into Treap, ordered by Timestamp.
-	void addPost(string postid, long long timestamp, int score)
+	void addPost(const string& postid, const long long& timestamp, const int& score)
 	{
 		Post p(postid, timestamp, score);
 		id_map[postid] = insert(root, p);
 	}
 
 	// Increase the like count; does not affect structure.
-	void likePost(string postid)
+	void likePost(const string& postid)
 	{
 		auto it = id_map.find(postid);
 		if (it == id_map.end())	// if id not found
@@ -62,7 +61,7 @@ public:
 	}
 
 	//Remove a post by ID
-	void deletePost(string postid)
+	void deletePost(const string& postid)
 	{
 		auto it = id_map.find(postid);
 		if (it == id_map.end())	// if id not found
@@ -145,7 +144,7 @@ public:
 		root = K;
 	}
 
-	void reheapify(TreapNode*& curr, long long timestamp)
+	void reheapify(TreapNode*& curr, const long long& timestamp)
 	{
 		if (!curr || curr->data.timestamp == timestamp)
 			return;
@@ -164,7 +163,7 @@ public:
 	}
 
 	// For deletion
-	void pushDown(TreapNode*& curr, long long timestamp)
+	void pushDown(TreapNode*& curr, const long long& timestamp)
 	{
 		if (!curr)
 			return;
@@ -207,7 +206,7 @@ public:
 	}
 
 	// For deletion
-	void removeNode(TreapNode*& curr, long long timestamp)
+	void removeNode(TreapNode*& curr, const long long& timestamp)
 	{
 		if (!curr)
 			return;
@@ -223,7 +222,7 @@ public:
 			removeNode(curr->right, timestamp);
 	}
 
-	TreapNode* insert(TreapNode*& root, Post p)
+	TreapNode* insert(TreapNode*& root, Post& p)
 	{
 		if (!root)
 		{
@@ -245,12 +244,12 @@ public:
 		return root;
 	}
 
-	void remove(long long key, TreapNode*& root)
+	void remove(const long long& key, TreapNode*& root)
 	{
 		// will impement if needed
 	}
 
-	TreapNode* find(TreapNode*& root, long long key)
+	TreapNode* find(TreapNode*& root, const long long& key)
 	{
 		if (!root || root->data.timestamp == key)
 			return root;
