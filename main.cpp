@@ -13,7 +13,7 @@ using namespace std::chrono;
 #define TREE_TESTING 100
 
 int scan_limit = MAX_LIMIT;
-int scan_option = 3;
+int scan_option = 4;
 /*
 --- Scan Options ---
 1. MAX_LIMIT
@@ -32,6 +32,8 @@ int main()
 	string csvfilename = "small_set.csv";
 	string csvfilepath = dataset_path + csvfilename;
 	vector<Post> posts;
+	BST bst;
+	Treap treap;
 
 	// Choosing scan limit
 	if (scan_option == 1)
@@ -43,11 +45,23 @@ int main()
 	else //if (scan_option == 4)
 		scan_limit = TREE_TESTING;
 
+	// CSV Scanning
 	{
 		Timer t1("CSV Scan");
-		//parseRedditZST(posts, zstfilepath, scan_limit);
-		parseCSV(posts, csvfilepath, scan_limit);
+		parseCSV(posts, bst, csvfilepath, scan_limit);
 	}
+	cout << "----- BST Inorder Print (CSV) -----" << endl;
+	bst.printin();
+
+	BST bst2;	// New BST for ZST scanning
+	// ZST Scanning
+	{
+		Timer t2("ZST Scan");
+		parseRedditZST(posts, bst2, zstfilepath, scan_limit);
+	}
+	cout << "----- BST Inorder Print (ZST) -----" << endl;
+	bst2.printin();
+
 
 	if (!posts.empty())
 		for (int i = 0; i < scan_limit; ++i)

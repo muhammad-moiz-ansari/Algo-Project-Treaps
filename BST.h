@@ -1,53 +1,130 @@
 #pragma once
 #include <iostream>
+#include <unordered_map>
+#include <vector>
+#include "Post.h"
 using namespace std;
 
-template <typename T>
-class Node
+class BSTNode
 {
 public:
-	T key;	// key (timestamp)
-	string data;		// Post Info
-	Node<T>* left;
-	Node<T>* right;
-	Node(T d = 0, Node<T>* l = NULL, Node<T>* r = NULL)
+	Post data;		// Post object -> key is "timestamp"
+	BSTNode* left;
+	BSTNode* right;
+	BSTNode(Post p, BSTNode* l = NULL, BSTNode* r = NULL)
 	{
-		key = d;
+		data = p;
 		left = l;
 		right = r;
 	}
 };
 
-template <typename T>
+
 class BST
 {
 public:
-	Node<T>* root;
-	BST(Node<T>* r = NULL)
+	BSTNode* root;
+	unordered_map<string, BSTNode*> id_map; // Map used to search posts by ID
+	BST(BSTNode* r = NULL)
 	{
 		root = r;
 	}
 
-	void insert(T val, Node<T>*& root)
+	//////////////////////////////////////////////
+	//                                          //
+	//          Post Related FUNCTIONS          //
+	//                                          //
+	//////////////////////////////////////////////
+
+	// Insert a post into BST, ordered by Timestamp.
+	void addPost(string postid, long long timestamp, int score)	
+	{
+		Post p(postid, timestamp, score);
+		id_map[postid] = insert(root, p);
+	}
+
+	// Increase the like count; does not affect structure.
+	void likePost(string postid)	
+	{
+		id_map[postid]->data.score += 1;
+	}
+
+	//Remove a post by ID
+	void deletePost(string postid)	
+	{
+		long long timestamp = id_map[postid]->data.timestamp;
+		remove(timestamp, root);
+		id_map.erase(postid);
+	}
+
+	// Traverse the BST to find the post with the highest score count.
+	BSTNode* getMostPopular()	
+	{
+		BSTNode* most_popular = root;
+		helper_getMostPopular(root, most_popular);
+		return most_popular;
+	}
+
+	void helper_getMostPopular(BSTNode* curr, BSTNode*& most_pop)
+	{
+		if (!curr)
+			return;
+
+		if (curr->data.score > most_pop->data.score)
+			most_pop = curr;
+		if (curr->left)
+			helper_getMostPopular(curr->left, most_pop);
+		if (curr->right)
+			helper_getMostPopular(curr->right, most_pop);
+	}
+
+	// Return k - most recent posts(reverse inorder traversal).
+	vector<Post> getMostRecent(int k)	
+	{
+		vector<Post> most_recents;
+		helper_getMostRecent(root, most_recents, k);
+		return most_recents;
+	}
+
+	void helper_getMostRecent(BSTNode* curr, vector<Post>& most_rec, int& k)
+	{
+		if (!curr || k <= 0)
+			return;
+
+		if (curr->right)
+			helper_getMostRecent(curr->right, most_rec, k);
+		if (k > 0)
+		{
+			most_rec.push_back(curr->data);
+			--k;
+		}
+		if (curr->left && k > 0)
+			helper_getMostRecent(curr->left, most_rec, k);
+	}
+
+
+	/////////////////////////////////////
+	//                                 //
+	//          BST FUNCTIONS          //
+	//                                 //
+	/////////////////////////////////////
+
+	BSTNode* insert(BSTNode*& root, Post p)
 	{
 		if (!root)
 		{
-			root = new Node<T>(val);
-			return;
+			root = new BSTNode(p);
+			return root;
 		}
-		else if (val < root->key)
-			insert(val, root->left);
+		else if (p.timestamp < root->data.timestamp)
+			insert(root->left, p);
 		else
-			insert(val, root->right);
-	}
-	void insert(T val)
-	{
-		insert(val, root);
+			insert(root->right, p);
 	}
 
-	void make_del(Node<T>*& root)
+	void make_del(BSTNode*& root)
 	{
-		Node<T>* temp = root;
+		BSTNode* temp = root;
 		if (!root->right)
 		{
 			root = root->left;
@@ -63,40 +140,50 @@ public:
 			temp = root->right;
 			while (temp && temp->left)
 				temp = temp->left;
-			root->key = temp->key;
-			remove(temp->key, root->right);
+			root->data.timestamp = temp->data.timestamp;
+			remove(temp->data.timestamp, root->right);
 		}
 	}
 
-	void remove(T val, Node<T>*& root)
+	void remove(long long key, BSTNode*& root)
 	{
 		if (!root)
 			return;
 
-		if (val < root->key)
-			remove(val, root->left);
-		else if (val > root->key)
-			remove(val, root->right);
+		if (key < root->data.timestamp)
+			remove(key, root->left);
+		else if (key > root->data.timestamp)
+			remove(key, root->right);
 		else
 			make_del(root);
 	}
 
-	Node<T>* find(T val, Node<T>*& root)
+	BSTNode* find(long long key, BSTNode*& root)
 	{
-		if (!root || root->key == val)
+		if (!root || root->data.timestamp == key)
 			return root;
-		else if (val < root->key)
-			find(val, root->left);
+		else if (key < root->data.timestamp)
+			find(key, root->left);
 		else
-			find(val, root->right);
+			find(key, root->right);
 	}
 
-	void preorder(Node<T>* root)
+	BSTNode* findByID(long long key, BSTNode*& root, const string& id)
+	{
+		if (!root || root->data.postid == id)
+			return root;
+		else if (key < root->data.timestamp)
+			findByID(key, root->left, id);
+		else
+			findByID(key, root->right, id);
+	}
+
+	void preorder(BSTNode* root)
 	{
 		if (!root)
 			return;
 
-		cout << root->key << "  ";
+		cout << root->data.postid << "  ";
 		if (root->left)
 			preorder(root->left);
 		if (root->right)
@@ -109,14 +196,14 @@ public:
 		cout << endl;
 	}
 
-	void inorder(Node<T>* root)
+	void inorder(BSTNode* root)
 	{
 		if (!root)
 			return;
 
 		if (root->left)
 			inorder(root->left);
-		cout << root->key << "  ";
+		cout << root->data.postid << "  ";
 		if (root->right)
 			inorder(root->right);
 	}

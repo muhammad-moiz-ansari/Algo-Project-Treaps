@@ -5,24 +5,11 @@
 #include <vector>
 #include <string>
 #include <nlohmann/json.hpp>
+#include "BST.h"
 using json = nlohmann::json;
 using namespace std;
 
-struct Post 
-{
-    string postid;
-    long long timestamp;
-    int score;
-
-    Post(string id = "", long long ts = 0, float s = 0)
-    {
-        postid = id;
-        timestamp = ts;
-        score = s;
-    }
-};
-
-void parseRedditZST(vector<Post>& posts, string filename, int sample_size = 0, bool scan_all = true)
+void parseRedditZST(vector<Post>& posts, BST& bst, string filename, int scan_limit)
 {
     // Setup ZSTD decompressor
     ZSTD_DStream* dstream = ZSTD_createDStream();
@@ -49,7 +36,7 @@ void parseRedditZST(vector<Post>& posts, string filename, int sample_size = 0, b
     string leftover = "";  // For incomplete lines
     int count = 0;
 
-    while ((scan_all == true || count < sample_size) && !file.eof())
+    while (count < scan_limit && !file.eof())
     {
         // Read compressed chunk
         file.read(input_buffer.data(), input_buffer.size());
@@ -74,7 +61,7 @@ void parseRedditZST(vector<Post>& posts, string filename, int sample_size = 0, b
 
             while (getline(ss, line))
             {
-                if (count >= sample_size && scan_all == false)
+                if (count >= scan_limit)
                     break;
                 if (line.empty())
                     continue;
@@ -82,10 +69,11 @@ void parseRedditZST(vector<Post>& posts, string filename, int sample_size = 0, b
                 try {
                     // Parse JSON line
                     json j = json::parse(line);
-                    posts.emplace_back(j["id"].get<string>(), j["created_utc"].get<long long>(), j["score"].get<int>());
+                    //posts.emplace_back(j["id"].get<string>(), j["created_utc"].get<long long>(), j["score"].get<int>());
+					bst.addPost(j["id"].get<string>(), j["created_utc"].get<long long>(), j["score"].get<int>());
 
                     count++;
-                    if (count % 50000 == 0)
+                    if (count % 100000 == 0)
                         cout << count << endl;
                 }
                 catch (json::exception& e) {
@@ -95,12 +83,11 @@ void parseRedditZST(vector<Post>& posts, string filename, int sample_size = 0, b
             }
 
             // Handle incomplete last line
-            if (!ss.eof()) {
+            if (!ss.eof())
                 leftover = line;
-            }
-            else {
+            
+            else
                 leftover = "";
-            }
         }
     }
     ZSTD_freeDStream(dstream);
@@ -108,7 +95,7 @@ void parseRedditZST(vector<Post>& posts, string filename, int sample_size = 0, b
     cout << "Rows scanned: " << count << endl;
 }
 
-void parseCSV(vector<Post>& posts, string filename, int scan_limit)
+void parseCSV(vector<Post>& posts, BST& bst, string filename, int scan_limit)
 {
     ifstream file(filename);
 
@@ -130,11 +117,12 @@ void parseCSV(vector<Post>& posts, string filename, int scan_limit)
 
         if (row.size() >= 3)
         {
-            posts.emplace_back(row[0], stoll(row[1]), stoi(row[2]));
+            //posts.emplace_back(row[0], stoll(row[1]), stoi(row[2]));
+			bst.addPost(row[0], stoll(row[1]), stoi(row[2]));
         }
 
         count++;
-        if (count % 50000 == 0)
+        if (count % 100000 == 0)
             cout << count << endl;
     }
 }
