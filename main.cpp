@@ -15,8 +15,8 @@ using namespace std::chrono;
 #define SMALL_LIMIT 50000
 #define TREE_TESTING 100
 
-int scan_limit = MAX_LIMIT;
-int scan_option = 2;
+long int scan_limit = MAX_LIMIT;
+int scan_option = 4;
 /*
 --- Scan Options ---
 1. MAX_LIMIT
@@ -27,8 +27,8 @@ int scan_option = 2;
 */
 
 ///////////////////////////////////////////
-double total_bst_make = 0.0, total_bst_add = 0.0, total_bst_like = 0.0, total_bst_delete = 0.0, total_bst_getmostpopular = 0.0, total_bst_getmostrecent;
-double total_treap_make = 0.0, total_treap_add = 0.0, total_treap_like = 0.0, total_treap_delete = 0.0, total_treap_getmostpopular = 0.0, total_treap_getmostrecent;
+double total_bst_make = 0.0, total_bst_add = 0.0, total_bst_like = 0.0, total_bst_delete = 0.0, total_bst_getmostpopular = 0.0, total_bst_getmostrecent = 0.0, total_bst_search_time = 0.0;
+double total_treap_make = 0.0, total_treap_add = 0.0, total_treap_like = 0.0, total_treap_delete = 0.0, total_treap_getmostpopular = 0.0, total_treap_getmostrecent = 0.0, total_treap_search_time = 0.0;
 
 long long getCurrentTimestamp() 
 {
@@ -42,6 +42,11 @@ void waitForUser()
 	cin.get();
 }
 
+////////////////////////////////////////////////
+//                                            //
+//               POST Functions               //
+//                                            //
+////////////////////////////////////////////////
 
 // 1. ADD POST
 template<typename T>
@@ -50,7 +55,7 @@ bool addPostUI(T* tree, const string& postid, const long long& timestamp, const 
 	if (!tree) 
 	{ 
 		cout << "Error: Tree not initialized!\n";
-		return;
+		return false;
 	}
 
 	bool success = tree->addPost(postid, timestamp, score); 
@@ -67,7 +72,7 @@ bool likePostUI(T* tree, const string& postid)
 {
 	if (!tree) {
 		cout << "Error: Tree not initialized!\n";
-		return;
+		return false;
 	}
 
 	bool success = tree->likePost(postid);
@@ -84,7 +89,7 @@ bool deletePostUI(T* tree, const string& postid)
 {
 	if (!tree) {
 		cout << "Error: Tree not initialized!\n";
-		return;
+		return false;
 	}
 
 	bool success = tree->deletePost(postid);  
@@ -138,6 +143,35 @@ void getMostRecentUI(T* tree, const int& k)
 	cout << "--------------------------------------\n";
 }
 
+// 6. SEARCH POST
+template<typename T>
+bool searchPostUI(T* tree, const string& postid)
+{
+	if (!tree) 
+	{
+		cout << "Error: Tree not initialized!\n";
+		return false;
+	}
+	auto it = tree->id_map.find(postid);
+	if (it == tree->id_map.end())	// if id not found
+	{
+		cout << "ERROR: Post ID " << postid << " not found!" << endl;
+		return false;
+	}
+	// Hashmap key in it->first and value in it->second
+	auto* node = it->second;
+	cout << "\n--- Post Details ---\n";
+	cout << "ID: " << node->data.postid << endl;
+	cout << "Score: " << node->data.score << endl;
+	cout << "Timestamp: " << node->data.timestamp << endl;
+	return true;
+}
+
+/////////////////////////////////////////////////
+//                                             //
+//                  Main Func                  //
+//                                             //
+/////////////////////////////////////////////////
 
 int main()
 {
@@ -153,14 +187,14 @@ int main()
 	BST* bst = NULL, newBst=NULL;
 	Treap* treap = NULL, newTreap = NULL;
 
-	Menu::printHeader();
+	
 
 	//////////////////////////////////////////////////////
 	//                                                  //
-	//          Choosing dataset scanning size          //
+	//          Choosing Dataset Scanning Size          //
 	//                                                  //
 	//////////////////////////////////////////////////////
-	scan_option = Menu::selectDatasetSize();
+	scan_option = Menu::selectDatasetSize(MAX_LIMIT, LARGE_LIMIT, MED_LIMIT, SMALL_LIMIT, TREE_TESTING);
 	if(scan_option == 0)
 		return 0;
 
@@ -176,7 +210,13 @@ int main()
 	else
 		scan_limit = TREE_TESTING;
 
-	////////////////////////////////////////////////////////
+
+	//////////////////////////////////////////////////
+	//                                              //
+	//               Choosing Dataset               //
+	//                                              //
+	//////////////////////////////////////////////////
+
 	dataset_option = Menu::selectDataset();
 	if (dataset_option == 0)
 		return 0;
@@ -196,16 +236,23 @@ int main()
 		filepath = emptyfilepath;
 	}
 	
-	/////////////////////////////////////////////////////////
-	//Menu::selectTrees(isBST, isTreap);
-	//if(!isBST && !isTreap)
-	//	return 0;
+	//////////////////////// Selecting Tree ///////////////////////////
+	/*
+	Menu::selectTrees(isBST, isTreap);
+	if(!isBST && !isTreap)
+		return 0;
+	*/
 	isBST = true;
 	isTreap = true;
 
+	//////////////////////////////////////////////////////
+	//                                                  //
+	//                     MAIN MENU                    //
+	//                                                  //
+	//////////////////////////////////////////////////////
+
 	while (menu_choice != 0)
 	{
-		Menu::printHeader();
 		menu_choice = Menu::displayMainMenu();
 		if (menu_choice == 1)
 		{
@@ -254,20 +301,55 @@ int main()
 				waitForUser();
 			}
 		}
-		else if (menu_choice >= 3 && menu_choice <= 5)	// Treap System
+		else if (menu_choice >= 3 && menu_choice <= 5)	// Tree System Operations
 		{
-			if((menu_choice == 3 || menu_choice == 5) && !isTreap)
+			/////////////////////////////////////////////////////
+			//                                                 //
+			//                 POST Operations                 //
+			//                                                 //
+			/////////////////////////////////////////////////////
+
+			bool r1 = false, r2 = false;
+			if((menu_choice == 3 || menu_choice == 5) && !treap)
 			{
-				cout << "Error: Treap not implemented!\n";
-				waitForUser();
-				continue;
+				cout << "   Error: Treap not implemented! Do you want to implement tree from scratch? (y/n): ";
+				char response;
+				cin >> response;
+
+				if (response == 'y' || response == 'Y') 
+				{
+					// User said Yes -> Proceed
+					r1 = true;
+				}
+				else 
+				{
+					cout << "   Operation cancelled for Treap.\n";
+					if (menu_choice == 3) continue;
+				}
 			}
-			if ((menu_choice == 4 || menu_choice == 5) && !isBST)
+			if ((menu_choice == 4 || menu_choice == 5) && !bst)
 			{
-				cout << "Error: BST not implemented!\n";
-				waitForUser();
-				continue;
+				cout << "   Error: BST not implemented! Do you want to implement tree from scratch? (y/n): ";
+				char response;
+				cin >> response;
+
+				if (response == 'y' || response == 'Y') 
+				{
+					// User said Yes -> Proceed
+					r2 = true;
+				}
+				else 
+				{
+					cout << "   Operation cancelled for BST.\n";
+					if (menu_choice == 4 || !r1 || !r2) 
+						continue;
+				}
 			}
+
+			if (r1 && !bst)
+				bst = new BST();
+			if (r2 && !treap)
+				treap = new Treap();
 
 			int post_option = 1;
 			while (post_option != 0)
@@ -401,6 +483,33 @@ int main()
 					}
 					waitForUser();
 				}
+				// OPTION 6: SEARCH POST
+				else if (post_option == 6)
+				{
+					string postid;
+					cout << "\n--- Search for a Post ---\n";
+					cout << "Enter Post ID to search: ";
+					cin >> postid;
+					if (menu_choice == 3 || menu_choice == 5) 
+					{
+						cout << "\n   (Treap) ";
+						Timer t_treap_search("Treap - Search Post");
+						if(searchPostUI(treap, postid))
+							total_treap_search_time += t_treap_search.stop();
+						else
+							t_treap_search.stop();
+					}
+					if (menu_choice == 4 || menu_choice == 5) 
+					{
+						cout << "\n   (BST)   ";
+						Timer t_bst_search("BST - Search Post");
+						if(searchPostUI(bst, postid))
+							total_bst_search_time += t_bst_search.stop();
+						else
+							t_bst_search.stop();
+					}
+					waitForUser();
+				}
 			}
 		}
 		else if (menu_choice == 6)	// Comparison Analysis
@@ -410,88 +519,27 @@ int main()
 				total_bst_make, total_bst_add, total_bst_like,
 				total_bst_delete, total_bst_getmostpopular, total_bst_getmostrecent,
 				total_treap_make, total_treap_add, total_treap_like,
-				total_treap_delete, total_treap_getmostpopular, total_treap_getmostrecent
+				total_treap_delete, total_treap_getmostpopular, total_treap_getmostrecent,
+				bst->getHeight(), treap->getHeight()
 			);
 			waitForUser();
 		}
 		else if (menu_choice == 7)
 		{
-
+			exportMetricsToCSV(
+				(scan_limit <= MAX_LIMIT) ? scan_limit : (isBST && bst ? bst->id_map.size() : (isTreap && treap ? treap->id_map.size() : 0)),
+				total_bst_make, total_bst_add, total_bst_like,
+				total_bst_delete, total_bst_getmostpopular, total_bst_getmostrecent,
+				total_treap_make, total_treap_add, total_treap_like,
+				total_treap_delete, total_treap_getmostpopular, total_treap_getmostrecent,
+				bst->getHeight(), treap->getHeight(),
+				treap->rotation_count,
+				total_bst_search_time, total_treap_search_time,
+				"performance_metrics.csv"
+			);
 			waitForUser();
 		}
 	}
-
-	
-	
-
-	/*
-	/////////////////////////////////////////////////////
-	// CSV Scanning
-	{
-		BST bst1;
-		{	
-			Timer t1("BST - CSV Scan");
-			//parseCSV<BST>(posts, bst1, csvfilepath, scan_limit);
-			
-		}
-		Timer t1a("BST - CSV Inorder Print");
-		cout << "----- BST Inorder Print (CSV) -----" << endl;
-		//bst1.printin();
-	}
-
-	// ZST Scanning
-	{
-		BST bst2;
-		{
-
-			Timer t2("BST - ZST Scan");
-			//parseRedditZST<BST>(posts, bst2, zstfilepath, scan_limit);
-			
-		}
-		Timer t2a("BST - ZST Inorder Print");
-		cout << "----- BST Inorder Print (ZST) -----" << endl;
-		//bst2.printin();
-	}
-	
-
-	/////////////////////////////////////////////////////////
-	// CSV Scanning
-	{
-		Treap treap1;
-		{
-
-			Timer t3("Treap - CSV Scan");
-			parseCSV<Treap>(treap1, csvfilepath, scan_limit);
-
-		}
-		Timer t3a("Treap - CSV Inorder Print");
-		cout << "----- Treap Inorder Print (CSV) -----" << endl;
-		//treap1.printin();
-	}
-	
-
-	// ZST Scanning
-	{
-		Treap treap2;
-		{
-			Timer t4("Treap - ZST Scan");
-			parseZST<Treap>(treap2, zstfilepath, scan_limit);
-			//double t4 = t4.stop();
-		}
-		Timer t4a("Treap - ZST Inorder Print");
-		cout << "----- Treap Inorder Print (ZST) -----" << endl;
-		//treap2.printin();
-	}
-	/////////////////////////////////////////////////////////
-	//cout << "Treap - ZST Scan took: " << t4 << " ms [" << t4 / 1000.0 << " sec]" << endl;
-	
-
-	//if (!posts.empty() && 0)
-	//	for (int i = 0; i < scan_limit; ++i)
-	//	{
-	//		//cout << posts[i].postid << " | " << posts[i].score << " | " << posts[i].timestamp << endl;
-	//	}
-	*/
 
 	return 0;
 }

@@ -41,11 +41,20 @@ public:
 	// Insert a post into BST, ordered by Timestamp.
 	bool addPost(const string& postid, const long long& timestamp, const int& score)
 	{
+		if (id_map.find(postid) != id_map.end())	// if id found
+		{
+			cout << "ERROR: Post ID " << postid << " already exists!" << endl;
+			return false;
+		}
+
 		Post p(postid, timestamp, score);
+		BSTNode* newNode = nullptr;
 		if (USE_RECURSION == 1)
-			id_map[postid] = insertRecursive(root, p);
+			newNode = insertRecursive(root, p);
 		else
-			id_map[postid] = insertIterative(root, p);
+			newNode = insertIterative(root, p);
+
+		id_map[postid] = newNode;
 		return true;
 	}
 
@@ -77,7 +86,8 @@ public:
 		// Hashmap key in it->first and value in it->second
 		BSTNode* node = it->second;
 		long long timestamp = node->data.timestamp;
-		remove(timestamp, root);
+
+		remove(root, timestamp, postid);
 		id_map.erase(postid);
 		return true;
 	}
@@ -134,6 +144,31 @@ public:
 	//                                 //
 	/////////////////////////////////////
 
+	int getHeight()
+	{
+		return height(root);
+	}
+
+	int height(BSTNode* root)
+	{
+		if (!root)
+			return -1;
+
+		int l = height(root->left);
+		int r = height(root->right);
+
+		if (r > l)
+			return r + 1;
+		else
+			return l + 1;
+	}
+
+	// Composite Key Comparison
+	bool isLess(long long tsA, string idA, long long tsB, string idB) {
+		if (tsA != tsB) return tsA < tsB;
+		return idA < idB; // Break ties with ID
+	}
+
 	BSTNode* insertRecursive(BSTNode*& root, Post& p)
 	{
 		if (!root)
@@ -141,10 +176,10 @@ public:
 			root = new BSTNode(p);
 			return root;
 		}
-		else if (p.timestamp < root->data.timestamp)
-			insertRecursive(root->left, p);
+		if (isLess(p.timestamp, p.postid, root->data.timestamp, root->data.postid))
+			return insertRecursive(root->left, p);
 		else
-			insertRecursive(root->right, p);
+			return insertRecursive(root->right, p);
 	}
 	BSTNode* insertIterative(BSTNode*& root, const Post& p)
 	{
@@ -157,7 +192,7 @@ public:
 		BSTNode* curr = root;
 		while (true)
 		{
-			if (p.timestamp < curr->data.timestamp)
+			if (isLess(p.timestamp, p.postid, curr->data.timestamp, curr->data.postid))
 			{
 				// Left
 				if (curr->left == nullptr)
@@ -186,13 +221,11 @@ public:
 		if (!root->right)
 		{
 			root = root->left;
-			id_map.erase(temp->data.postid);
 			delete temp;
 		}
 		else if (!root->left)
 		{
 			root = root->right;
-			id_map.erase(temp->data.postid);
 			delete temp;
 		}
 		else
@@ -200,42 +233,36 @@ public:
 			temp = root->right;
 			while (temp && temp->left)
 				temp = temp->left;
-			root->data.timestamp = temp->data.timestamp;
-			remove(temp->data.timestamp, root->right);
+
+			root->data = temp->data;
+			id_map[root->data.postid] = root;
+			remove(root->right, temp->data.timestamp, temp->data.postid);
 		}
 	}
 
-	void remove(const long long& key, BSTNode*& root)
+	void remove(BSTNode*& root, const long long& key, const string& id)
 	{
-		if (!root)
+		if (!root) 
 			return;
 
-		if (key < root->data.timestamp)
-			remove(key, root->left);
-		else if (key > root->data.timestamp)
-			remove(key, root->right);
-		else
+		if (root->data.timestamp == key && root->data.postid == id)
 			make_del(root);
+		else if (isLess(key, id, root->data.timestamp, root->data.postid))
+			remove(root->left, key, id);
+		else
+			remove(root->right, key, id);
 	}
 
-	BSTNode* find(const long long& key, BSTNode*& root)
+	TreapNode* find(TreapNode* root, const long long& key, const string& id)
 	{
-		if (!root || root->data.timestamp == key)
+		if (!root) 
+			return NULL;
+		if (root->data.timestamp == key && root->data.postid == id) 
 			return root;
-		else if (key < root->data.timestamp)
-			find(key, root->left);
+		if (isLess(key, id, root->data.timestamp, root->data.postid))
+			return find(root->left, key, id);
 		else
-			find(key, root->right);
-	}
-
-	BSTNode* findByID(const long long& key, BSTNode*& root, const string& id)
-	{
-		if (!root || root->data.postid == id)
-			return root;
-		else if (key < root->data.timestamp)
-			findByID(key, root->left, id);
-		else
-			findByID(key, root->right, id);
+			return find(root->right, key, id);
 	}
 
 	void preorder(BSTNode* root)
@@ -307,6 +334,6 @@ public:
 	~BST()
 	{
 		while (root)
-			remove(root->data.timestamp, root);
+			remove(root, root->data.timestamp, root->data.postid);
 	}
 };

@@ -10,7 +10,7 @@ using json = nlohmann::json;
 using namespace std;
 
 template<typename T>
-void parseZST(T& tree, const string& filename, const int& scan_limit)
+void parseZST(T& tree, const string& filename, const long int& scan_limit)
 {
     // Setup ZSTD decompressor
     ZSTD_DStream* dstream = ZSTD_createDStream();
@@ -97,7 +97,7 @@ void parseZST(T& tree, const string& filename, const int& scan_limit)
 }
 
 template<typename T>
-void parseCSV(T& tree, const string& filename, const int& scan_limit)
+void parseCSV(T& tree, const string& filename, const long int& scan_limit)
 {
     ifstream file(filename);
     if (!file.is_open()) {
