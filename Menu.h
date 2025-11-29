@@ -595,7 +595,7 @@ public:
 
 //////////////////////////////////////////////
 //                                          //
-//          PRINT COMPARISON ANALYSIS       //
+//           EXPORT METRICS TO CSV          //
 //                                          //
 //////////////////////////////////////////////
 
@@ -656,4 +656,26 @@ void exportMetricsToCSV(
     file.close();
 
     cout << "\xFE Metrics exported to " << filename << endl;
+}
+
+void exportProgressionData(
+    vector<double>& bst_times,
+    vector<double>& treap_times,
+    vector<int>& tree_sizes,
+    string filename = "insertion_progression.csv")
+{
+    ofstream file(filename);
+
+    file << "TreeSize,BST_Time,Treap_Time\n";
+
+    for (size_t i = 0; i < tree_sizes.size(); i++)
+    {
+        file << tree_sizes[i] << ","
+            << bst_times[i] << ","
+            << treap_times[i] << "\n";
+    }
+
+    file.close();
+
+    cout << "\xFE Progression data exported to " << filename << endl;
 }

@@ -1,0 +1,16 @@
+Metric,BST,Treap
+Tree Construction (ms),10.000000,4.000000
+Tree Height,100,15
+Optimal Height,6,6
+Balance Factor,16.666667,2.500000
+Number of Rotations,0,100
+Total addPost (ms),1.000000,4.000000
+Total likePost (ms),0.000000,0.000000
+Total deletePost (ms),0.000000,0.000000
+Total Search (ms),2.000000,11.000000
+getMostPopular (ms),3.000000,11.000000
+getMostRecent (ms),50.000000,54.000000
+Avg addPost (ms),0.010000,0.040000
+Avg likePost (ms),0.000000,0.000000
+Avg deletePost (ms),0.000000,0.000000
+Avg Search (ms),0.020000,0.110000

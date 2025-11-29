@@ -9,6 +9,7 @@
 using namespace std;
 using namespace std::chrono;
 
+//#define MAX_LIMIT 138450000	//5000000
 #define MAX_LIMIT 5000000
 #define LARGE_LIMIT 1000000	// Min required for project testing
 #define MED_LIMIT 200000
@@ -167,6 +168,19 @@ bool searchPostUI(T* tree, const string& postid)
 	return true;
 }
 
+double measureSearchTime(BST& bst, vector<string>& post_ids)
+{
+	auto start = high_resolution_clock::now();
+
+	for (const string& id : post_ids)
+	{
+		//bst.find(bst.root, id);  // Assuming you have a find function
+	}
+
+	auto end = high_resolution_clock::now();
+	return duration_cast<microseconds>(end - start).count() / 1000.0;
+}
+
 /////////////////////////////////////////////////
 //                                             //
 //                  Main Func                  //
@@ -183,7 +197,6 @@ int main()
 	string emptyfilepath = dataset_path + "empty_set.csv";
 	string filepath = emptyfilepath;
 	int dataset_option = 0, menu_choice = 1;
-	bool isBST = false, isTreap = false, isNewBst = false, isNewTreap = false;
 	BST* bst = NULL, newBst=NULL;
 	Treap* treap = NULL, newTreap = NULL;
 
@@ -242,8 +255,6 @@ int main()
 	if(!isBST && !isTreap)
 		return 0;
 	*/
-	isBST = true;
-	isTreap = true;
 
 	//////////////////////////////////////////////////////
 	//                                                  //
@@ -256,50 +267,43 @@ int main()
 		menu_choice = Menu::displayMainMenu();
 		if (menu_choice == 1)
 		{
-			if (isTreap)
+			if (!treap)
 			{
-				if (!treap)
-				{
-					Timer t_treap_make("Treap - Make Treap");
-					treap = new Treap();
-					if (dataset_option == 1)
-						parseZST<Treap>(*treap, filepath, scan_limit);
-					else if (dataset_option == 2)
-						parseCSV<Treap>(*treap, filepath, scan_limit);
-					else
-						treap = new Treap();
-					total_treap_make += t_treap_make.stop();
-				}
+				Timer t_treap_make("Treap - Make Treap");
+				treap = new Treap();
+				if (dataset_option == 1)
+					parseZST<Treap>(*treap, filepath, scan_limit);
+				else if (dataset_option == 2)
+					parseCSV<Treap>(*treap, filepath, scan_limit);
 				else
-				{
-					cout << "Treap already made!\n";
-				}
-				waitForUser();
+					treap = new Treap();
+				total_treap_make += t_treap_make.stop();
 			}
-
+			else
+			{
+				cout << "Treap already made!\n";
+			}
+			waitForUser();
 		}
 		else if (menu_choice == 2)
 		{
-			if (isBST)
+			if (!bst)
 			{
-				if (!bst)
-				{
-					Timer t_bst_make("BST - Make BST");
-					bst = new BST();
-					if (dataset_option == 1)
-						parseZST<BST>(*bst, filepath, scan_limit);
-					else if (dataset_option == 2)
-						parseCSV<BST>(*bst, filepath, scan_limit);
-					else
-						bst = new BST();
-					total_bst_make += t_bst_make.stop();
-				}
+				Timer t_bst_make("BST - Make BST");
+				bst = new BST();
+				if (dataset_option == 1)
+					parseZST<BST>(*bst, filepath, scan_limit);
+				else if (dataset_option == 2)
+					parseCSV<BST>(*bst, filepath, scan_limit);
 				else
-				{
-					cout << "BST already made!\n";
-				}
-				waitForUser();
+					bst = new BST();
+				total_bst_make += t_bst_make.stop();
 			}
+			else
+			{
+				cout << "BST already made!\n";
+			}
+			waitForUser();
 		}
 		else if (menu_choice >= 3 && menu_choice <= 5)	// Tree System Operations
 		{
@@ -514,8 +518,20 @@ int main()
 		}
 		else if (menu_choice == 6)	// Comparison Analysis
 		{
+			if(!bst)
+			{
+				cout << "Error: BST not implemented!\n";
+				waitForUser();
+				continue;
+			}
+			if(!treap)
+			{
+				cout << "Error: Treap not implemented!\n";
+				waitForUser();
+				continue;
+			}
 			Menu::printComparisonAnalysis(
-				(scan_limit <= MAX_LIMIT) ? scan_limit : (isBST && bst ? bst->id_map.size() : (isTreap && treap ? treap->id_map.size() : 0)),
+				(scan_limit <= MAX_LIMIT) ? scan_limit : (bst ? bst->id_map.size() : (treap ? treap->id_map.size() : 0)),
 				total_bst_make, total_bst_add, total_bst_like,
 				total_bst_delete, total_bst_getmostpopular, total_bst_getmostrecent,
 				total_treap_make, total_treap_add, total_treap_like,
@@ -526,14 +542,27 @@ int main()
 		}
 		else if (menu_choice == 7)
 		{
+			if (!bst)
+			{
+				cout << "Error: BST not implemented!\n";
+				waitForUser();
+				continue;
+			}
+			if (!treap)
+			{
+				cout << "Error: Treap not implemented!\n";
+				waitForUser();
+				continue;
+			}
 			exportMetricsToCSV(
-				(scan_limit <= MAX_LIMIT) ? scan_limit : (isBST && bst ? bst->id_map.size() : (isTreap && treap ? treap->id_map.size() : 0)),
+				(scan_limit <= MAX_LIMIT) ? scan_limit : (bst ? bst->id_map.size() : (treap ? treap->id_map.size() : 0)),
 				total_bst_make, total_bst_add, total_bst_like,
 				total_bst_delete, total_bst_getmostpopular, total_bst_getmostrecent,
 				total_treap_make, total_treap_add, total_treap_like,
 				total_treap_delete, total_treap_getmostpopular, total_treap_getmostrecent,
-				bst->getHeight(), treap->getHeight(),
-				treap->rotation_count,
+				bst ? bst->height(bst->root) : -1,
+				treap ? treap->height(treap->root) : -1,
+				treap ? treap->rotation_count : 0,
 				total_bst_search_time, total_treap_search_time,
 				"performance_metrics.csv"
 			);

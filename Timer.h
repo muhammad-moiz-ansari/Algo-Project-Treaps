@@ -21,14 +21,16 @@ public:
     double stop()
     {
         auto end_time = high_resolution_clock::now();
-        auto duration = duration_cast<milliseconds>(end_time - start_time);
-        return duration.count();
+        //auto duration = duration_cast<milliseconds>(end_time - start_time);
+		double duration_ms = duration_cast<microseconds>(end_time - start_time).count() / 1000.0;   // Convert to milliseconds with decimal
+        return duration_ms;
     }
 
     ~Timer()
     {
         auto end_time = high_resolution_clock::now();
-        auto duration_ms = duration_cast<milliseconds>(end_time - start_time);
-        cout << operation_name << " took: " << duration_ms.count() << " ms [" << duration_ms.count() / 1000.0 << " sec]" << endl;
+        //auto duration = duration_cast<milliseconds>(end_time - start_time);
+        double duration_ms = duration_cast<microseconds>(end_time - start_time).count() / 1000.0;   // Convert to milliseconds with decimal
+        cout << operation_name << " took: " << duration_ms << " ms [" << duration_ms / 1000.0 << " sec]" << endl;
     }
 };

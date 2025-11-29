@@ -253,7 +253,7 @@ public:
 			remove(root->right, key, id);
 	}
 
-	TreapNode* find(TreapNode* root, const long long& key, const string& id)
+	BSTNode* find(BSTNode* root, const long long& key, const string& id)
 	{
 		if (!root) 
 			return NULL;
