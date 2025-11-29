@@ -10,7 +10,7 @@ using json = nlohmann::json;
 using namespace std;
 
 template<typename T>
-void parseRedditZST(vector<Post>& posts, T& tree, const string& filename, const int& scan_limit)
+void parseZST(T& tree, const string& filename, const int& scan_limit)
 {
     // Setup ZSTD decompressor
     ZSTD_DStream* dstream = ZSTD_createDStream();
@@ -70,7 +70,6 @@ void parseRedditZST(vector<Post>& posts, T& tree, const string& filename, const 
                 try {
                     // Parse JSON line
                     json j = json::parse(line);
-                    //posts.emplace_back(j["id"].get<string>(), j["created_utc"].get<long long>(), j["score"].get<int>());
 					tree.addPost(j["id"].get<string>(), j["created_utc"].get<long long>(), j["score"].get<int>());
 
                     count++;
@@ -98,7 +97,7 @@ void parseRedditZST(vector<Post>& posts, T& tree, const string& filename, const 
 }
 
 template<typename T>
-void parseCSV(vector<Post>& posts, T& tree, const string& filename, const int& scan_limit)
+void parseCSV(T& tree, const string& filename, const int& scan_limit)
 {
     ifstream file(filename);
     if (!file.is_open()) {
@@ -126,7 +125,6 @@ void parseCSV(vector<Post>& posts, T& tree, const string& filename, const int& s
 
         if (row.size() >= 3)
         {
-            //posts.emplace_back(row[0], stoll(row[1]), stoi(row[2]));
 			tree.addPost(row[0], stoll(row[1]), stoi(row[2]));
         }
 

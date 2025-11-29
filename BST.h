@@ -39,27 +39,47 @@ public:
 	//////////////////////////////////////////////
 
 	// Insert a post into BST, ordered by Timestamp.
-	void addPost(const string& postid, const long long& timestamp, const int& score)
+	bool addPost(const string& postid, const long long& timestamp, const int& score)
 	{
 		Post p(postid, timestamp, score);
 		if (USE_RECURSION == 1)
 			id_map[postid] = insertRecursive(root, p);
 		else
 			id_map[postid] = insertIterative(root, p);
+		return true;
 	}
 
 	// Increase the like count; does not affect structure.
-	void likePost(const string& postid)	
+	bool likePost(const string& postid)
 	{
-		id_map[postid]->data.score += 1;
+		auto it = id_map.find(postid);
+		if (it == id_map.end())	// if id not found
+		{
+			cout << "ERROR: Post ID " << postid << " not found!" << endl;
+			return false;
+		}
+
+		// Hashmap key in it->first and value in it->second
+		it->second->data.score += 1;
+		return true;
 	}
 
 	//Remove a post by ID
-	void deletePost(const string& postid)	
+	bool deletePost(const string& postid)
 	{
-		long long timestamp = id_map[postid]->data.timestamp;
+		auto it = id_map.find(postid);
+		if (it == id_map.end())	// if id not found
+		{
+			cout << "ERROR: Post ID " << postid << " not found!" << endl;
+			return false;
+		}
+
+		// Hashmap key in it->first and value in it->second
+		BSTNode* node = it->second;
+		long long timestamp = node->data.timestamp;
 		remove(timestamp, root);
 		id_map.erase(postid);
+		return true;
 	}
 
 	// Traverse the BST to find the post with the highest score count.

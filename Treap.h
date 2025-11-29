@@ -36,18 +36,22 @@ public:
 	//////////////////////////////////////////////
 
 	// Insert a post into Treap, ordered by Timestamp.
-	void addPost(const string& postid, const long long& timestamp, const int& score)
+	bool addPost(const string& postid, const long long& timestamp, const int& score)
 	{
 		Post p(postid, timestamp, score);
 		id_map[postid] = insert(root, p);
+		return true;
 	}
 
 	// Increase the like count; does not affect structure.
-	void likePost(const string& postid)
+	bool likePost(const string& postid)
 	{
 		auto it = id_map.find(postid);
 		if (it == id_map.end())	// if id not found
-			return;
+		{
+			cout << "ERROR: Post ID " << postid << " not found!" << endl;
+			return false;
+		}
 
 		// Hashmap key in it->first and value in it->second
 		TreapNode* node = it->second;
@@ -58,14 +62,19 @@ public:
 
 		// Refind the post liked, maybe the node has changed
 		id_map[postid] = find(root, node->data.timestamp);
+
+		return true;
 	}
 
 	//Remove a post by ID
-	void deletePost(const string postid)
+	bool deletePost(const string postid)
 	{
 		auto it = id_map.find(postid);
 		if (it == id_map.end())	// if id not found
-			return;
+		{
+			cout << "ERROR: Post ID " << postid << " not found!" << endl;
+			return false;
+		}
 
 		// Hashmap key in it->first and value in it->second
 		TreapNode* node = it->second;
@@ -75,6 +84,7 @@ public:
 		removeNode(root, timestamp);
 
 		id_map.erase(postid);
+		return true;
 	}
 
 	// Return post with highest popularity (maxheap root).
