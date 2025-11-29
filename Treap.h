@@ -61,7 +61,7 @@ public:
 	}
 
 	//Remove a post by ID
-	void deletePost(const string& postid)
+	void deletePost(const string postid)
 	{
 		auto it = id_map.find(postid);
 		if (it == id_map.end())	// if id not found
@@ -249,6 +249,16 @@ public:
 		// will impement if needed
 	}
 
+	void deleteTree(TreapNode* node)
+	{
+		if (!node)
+			return;
+
+		deleteTree(node->left);
+		deleteTree(node->right);
+		delete node;
+	}
+
 	TreapNode* find(TreapNode*& root, const long long& key)
 	{
 		if (!root || root->data.timestamp == key)
@@ -296,7 +306,8 @@ public:
 	}
 	~Treap()
 	{
-		while(root)
-			deletePost(root->data.postid);
+		deleteTree(root);
+		root = NULL;
+		id_map.clear();
 	}
 };

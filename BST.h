@@ -2,8 +2,10 @@
 #include <iostream>
 #include <unordered_map>
 #include <vector>
+#include <stack>
 #include "Post.h"
 using namespace std;
+#define USE_RECURSION 0		// Change to 1 if use recursion
 
 class BSTNode
 {
@@ -37,10 +39,13 @@ public:
 	//////////////////////////////////////////////
 
 	// Insert a post into BST, ordered by Timestamp.
-	void addPost(const string& postid, const long long& timestamp, const int& score)	
+	void addPost(const string& postid, const long long& timestamp, const int& score)
 	{
 		Post p(postid, timestamp, score);
-		id_map[postid] = insert(root, p);
+		if (USE_RECURSION == 1)
+			id_map[postid] = insertRecursive(root, p);
+		else
+			id_map[postid] = insertIterative(root, p);
 	}
 
 	// Increase the like count; does not affect structure.
@@ -109,7 +114,7 @@ public:
 	//                                 //
 	/////////////////////////////////////
 
-	BSTNode* insert(BSTNode*& root, Post& p)
+	BSTNode* insertRecursive(BSTNode*& root, Post& p)
 	{
 		if (!root)
 		{
@@ -117,9 +122,42 @@ public:
 			return root;
 		}
 		else if (p.timestamp < root->data.timestamp)
-			insert(root->left, p);
+			insertRecursive(root->left, p);
 		else
-			insert(root->right, p);
+			insertRecursive(root->right, p);
+	}
+	BSTNode* insertIterative(BSTNode*& root, const Post& p)
+	{
+		if (!root)
+		{
+			root = new BSTNode(p);
+			return root;
+		}
+
+		BSTNode* curr = root;
+		while (true)
+		{
+			if (p.timestamp < curr->data.timestamp)
+			{
+				// Left
+				if (curr->left == nullptr)
+				{
+					curr->left = new BSTNode(p);
+					return curr->left;
+				}
+				curr = curr->left;
+			}
+			else
+			{
+				// Right or Equal
+				if (curr->right == nullptr)
+				{
+					curr->right = new BSTNode(p);
+					return curr->right;
+				}
+				curr = curr->right;
+			}
+		}
 	}
 
 	void make_del(BSTNode*& root)
@@ -128,11 +166,13 @@ public:
 		if (!root->right)
 		{
 			root = root->left;
+			id_map.erase(temp->data.postid);
 			delete temp;
 		}
 		else if (!root->left)
 		{
 			root = root->right;
+			id_map.erase(temp->data.postid);
 			delete temp;
 		}
 		else
@@ -196,21 +236,51 @@ public:
 		cout << endl;
 	}
 
-	void inorder(BSTNode* root)
+	void printInorderRecursive(BSTNode* root)
 	{
 		if (!root)
 			return;
 
 		if (root->left)
-			inorder(root->left);
+			printInorderRecursive(root->left);
 		cout << root->data.postid << "  ";
 		if (root->right)
-			inorder(root->right);
+			printInorderRecursive(root->right);
 	}
 	void printin()
 	{
 		cout << endl;
-		inorder(root);
+		if (USE_RECURSION == 1)
+			printInorderRecursive(root);
+		else
+			printInOrderIterative();
+		cout << endl;
+	}
+
+	// Iterative Inorder Print
+	void printInOrderIterative() {
+		if (!root) return;
+
+		stack<BSTNode*> s;
+		BSTNode* curr = root;
+
+		while (curr != nullptr || !s.empty()) {
+			// 1. Reach the leftmost node of the current Node
+			while (curr != nullptr) {
+				s.push(curr);
+				curr = curr->left;
+			}
+
+			// 2. Current must be NULL at this point
+			curr = s.top();
+			s.pop();
+
+			// 3. Print the node
+			cout << curr->data.postid << " ";
+
+			// 4. Visit the right subtree
+			curr = curr->right;
+		}
 		cout << endl;
 	}
 

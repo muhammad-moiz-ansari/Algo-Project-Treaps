@@ -28,7 +28,7 @@ void parseRedditZST(vector<Post>& posts, T& tree, const string& filename, const 
         return;
     }
     else
-        cout << "Scanning file \"" << filename << "\"...";
+        cout << "Scanning file \"" << filename << "\"...\n";
 
     // Create input/output buffers for streaming
     vector<char> input_buffer(ZSTD_DStreamInSize());
@@ -74,11 +74,11 @@ void parseRedditZST(vector<Post>& posts, T& tree, const string& filename, const 
 					tree.addPost(j["id"].get<string>(), j["created_utc"].get<long long>(), j["score"].get<int>());
 
                     count++;
-                    if (count % 100 == 0)
+                    if (count % 100000 == 0)
                         cout << count << endl;
                 }
                 catch (json::exception& e) {
-                    //if (count % 1000 == 0)
+                    if (count % 50000 == 0)
                         cout << "Skip malformed JSON lines";
                     continue;
                 }
@@ -101,6 +101,12 @@ template<typename T>
 void parseCSV(vector<Post>& posts, T& tree, const string& filename, const int& scan_limit)
 {
     ifstream file(filename);
+    if (!file.is_open()) {
+        cerr << "Error: Could not open file " << filename << endl;
+        return;
+    }
+    else
+        cout << "Scanning file \"" << filename << "\"...\n";
 
     string line, word;
     getline(file, line);		//Discard header
@@ -125,7 +131,7 @@ void parseCSV(vector<Post>& posts, T& tree, const string& filename, const int& s
         }
 
         count++;
-        //if (count % 100 == 0)
+        if (count % 100000 == 0)
             cout << count << endl;
     }
 }
