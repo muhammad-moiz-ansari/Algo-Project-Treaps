@@ -5,16 +5,17 @@
 #include <vector>
 #include <string>
 #include <nlohmann/json.hpp>
-#include "BST.h"
+#include <chrono>
+#include "Timer.h"
 using json = nlohmann::json;
 using namespace std;
 
 template<typename T>
-void parseZST(T& tree, const string& filename, const long int& scan_limit)
+void parseZST(T& tree, const string& filename, long int& scan_limit, double& total_add_time, double max_time = 60.0, const bool& do_limit_time = true)
 {
     // Setup ZSTD decompressor
     ZSTD_DStream* dstream = ZSTD_createDStream();
-    if (dstream == NULL) 
+    if (dstream == NULL)
     {
         cerr << "Error: Failed to create ZSTD decompressor" << endl;
         return;
@@ -35,7 +36,10 @@ void parseZST(T& tree, const string& filename, const long int& scan_limit)
     vector<char> output_buffer(ZSTD_DStreamOutSize());
 
     string leftover = "";  // For incomplete lines
-    int count = 0;
+    long int count = 0;
+
+    // Start Timer
+    auto start_time = std::chrono::high_resolution_clock::now();
 
     while (count < scan_limit && !file.eof())
     {
@@ -56,80 +60,127 @@ void parseZST(T& tree, const string& filename, const long int& scan_limit)
             string decompressed(output_buffer.data(), output.pos);
             decompressed = leftover + decompressed;
 
-            // Split by newlines (like your CSV approach)
+            // Split by newlines
             stringstream ss(decompressed);
             string line;
 
             while (getline(ss, line))
             {
+                // 1. Check Scan Limit
                 if (count >= scan_limit)
                     break;
-                if (line.empty())
-                    continue;
+
+                if (line.empty()) continue;
+
+                // 2. Check Time Limit (Every 1000 rows)
+                if (do_limit_time && count % 1000 == 0)
+                {
+                    auto current_time = std::chrono::high_resolution_clock::now();
+                    double elapsed = std::chrono::duration<double>(current_time - start_time).count();
+
+                    if (elapsed > max_time)
+                    {
+                        cout << "\n[TIMEOUT] Max scan time of " << max_time << "s exceeded at row " << count << ".\n";
+                        scan_limit = count; // Update limit to stop outer loops
+                        break;
+                    }
+                }
 
                 try {
                     // Parse JSON line
                     json j = json::parse(line);
-					tree.addPost(j["id"].get<string>(), j["created_utc"].get<long long>(), j["score"].get<int>());
+
+                    string id = j["id"].get<string>();
+                    long long ts = j["created_utc"].get<long long>();
+                    int score = j["score"].get<int>();
+
+                    auto t_start = std::chrono::high_resolution_clock::now();
+                    tree.addPost(id, ts, score);
+                    auto t_end = std::chrono::high_resolution_clock::now();
+
+                    total_add_time += std::chrono::duration_cast<std::chrono::microseconds>(t_end - t_start).count() / 1000.0;
 
                     count++;
                     if (count % 100000 == 0)
-                        cout << count << endl;
+                        cout << count << "\r"; // \r for clean overwriting
                 }
                 catch (json::exception& e) {
-                    if (count % 50000 == 0)
-                        cout << "Skip malformed JSON lines";
-                    continue;
+                    continue; // Skip malformed lines silently
                 }
             }
 
             // Handle incomplete last line
             if (!ss.eof())
                 leftover = line;
-            
             else
                 leftover = "";
+
+            // Break middle loop if limit reached
+            if (count >= scan_limit) 
+                break;
         }
+        // Break outer loop if limit reached
+        if (count >= scan_limit) 
+            break;
     }
+
     ZSTD_freeDStream(dstream);
-    
     cout << "Rows scanned: " << count << endl;
 }
 
 template<typename T>
-void parseCSV(T& tree, const string& filename, const long int& scan_limit)
+void parseCSV(T& tree, const string& filename, long int& scan_limit, double& total_add_time, double max_time = 60.0, const bool& do_limit_time = true)
 {
     ifstream file(filename);
     if (!file.is_open()) {
         cerr << "Error: Could not open file " << filename << endl;
         return;
     }
-    else
-        cout << "Scanning file \"" << filename << "\"...\n";
+    cout << "Scanning file \"" << filename << "\"...\n";
 
     string line, word;
-    getline(file, line);		//Discard header
-    int count = 0;
+    getline(file, line); // Discard header
+    long int count = 0;
 
-    int i = 0;
+    auto start_time = std::chrono::high_resolution_clock::now();
+
     while (getline(file, line))
     {
-        if (count >= scan_limit)
-            break;
+        if (count >= scan_limit) break;
 
-        stringstream ss(line);		//To read each word by splitting string with ','
-        vector <string> row;
+        // Time Limit Check (Every 1000 rows)
+        if (do_limit_time && count % 1000 == 0) {
+            auto curr = std::chrono::high_resolution_clock::now();
+            double elapsed = std::chrono::duration<double>(curr - start_time).count();
+            if (elapsed > max_time) {
+                cout << "\n[TIMEOUT] Stopped at row " << count << ".\n";
+                scan_limit = count;
+                break;
+            }
+        }
 
-        while (getline(ss, word, ','))
-            row.push_back(word);
+        stringstream ss(line);
+        vector<string> row;
+        while (getline(ss, word, ',')) row.push_back(word);
 
         if (row.size() >= 3)
         {
-			tree.addPost(row[0], stoll(row[1]), stoi(row[2]));
+            string id = row[0];
+            long long ts = stoll(row[1]);
+            int score = stoi(row[2]);
+
+            auto t_start = std::chrono::high_resolution_clock::now();
+            tree.addPost(id, ts, score);
+            auto t_end = std::chrono::high_resolution_clock::now();
+
+            total_add_time += std::chrono::duration_cast<std::chrono::microseconds>(t_end - t_start).count() / 1000.0;
         }
 
         count++;
-        if (count % 1000000 == 0)
-            cout << count << endl;
+        if (count % 100000 == 0) 
+            cout << count << "\r"; // \r overwrites line (cleaner)
     }
+
+    file.close();
+    cout << "Rows scanned: " << count << endl;
 }

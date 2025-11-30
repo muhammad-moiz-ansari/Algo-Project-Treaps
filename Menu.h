@@ -209,20 +209,21 @@ public:
             << "\xB3 4. Get Most Popular Post      \xB3\n"
             << "\xB3 5. Get K Most Recent Posts    \xB3\n"
             << "\xB3 6. Search Post                \xB3\n"
+            << "\xB3 7. Test All Operations        \xB3\n"
             << "\xB3 0. Exit                       \xB3\n";
         cout << "\xC0";
         for (int i = 0; i < 31; i++) cout << "\xC4";
         cout << "\xD9\n";
-        cout << "  Enter option (0-6): ";
+        cout << "  Enter option (0-7): ";
 		while (true)
 		{
 			int option;
 			cin >> option;
             cout << endl;
-			if (option >= 0 && option <= 6)
+			if (option >= 0 && option <= 7)
 				return option;
 			else
-				cout << "Invalid option! Please enter a number between 0 and 6: ";
+				cout << "Invalid option! Please enter a number between 0 and 7: ";
 		}
 	}
 
@@ -322,43 +323,43 @@ public:
 
         // addPost
         cout << "\xB3  addPost()           \xB3 " << setw(12) << total_bst_add << "   \xB3 "
-            << setw(12) << total_treap_add << "   \xB3   ";
-        if (total_bst_add < total_treap_add) cout << "BST";
-        else if (total_treap_add < total_bst_add) cout << "Treap";
-        else cout << "Tie";
-        cout << "  \xB3\n";
+            << setw(12) << total_treap_add << "   \xB3  ";
+        if (total_bst_add < total_treap_add) cout << "BST   ";
+        else if (total_treap_add < total_bst_add) cout << "Treap ";
+        else cout << "Tie   ";
+        cout << "\xB3\n";
 
         // likePost
         cout << "\xB3  likePost()          \xB3 " << setw(12) << total_bst_like << "   \xB3 "
-            << setw(12) << total_treap_like << "   \xB3   ";
-        if (total_bst_like < total_treap_like) cout << "BST";
-        else if (total_treap_like < total_bst_like) cout << "Treap";
-        else cout << "Tie";
-        cout << "  \xB3\n";
+            << setw(12) << total_treap_like << "   \xB3  ";
+        if (total_bst_like < total_treap_like) cout << "BST   ";
+        else if (total_treap_like < total_bst_like) cout << "Treap ";
+        else cout << "Tie   ";
+        cout << "\xB3\n";
 
         // deletePost
         cout << "\xB3  deletePost()        \xB3 " << setw(12) << total_bst_delete << "   \xB3 "
-            << setw(12) << total_treap_delete << "   \xB3   ";
-        if (total_bst_delete < total_treap_delete) cout << "BST";
-        else if (total_treap_delete < total_bst_delete) cout << "Treap";
-        else cout << "Tie";
-        cout << "  \xB3\n";
+            << setw(12) << total_treap_delete << "   \xB3  ";
+        if (total_bst_delete < total_treap_delete) cout << "BST   ";
+        else if (total_treap_delete < total_bst_delete) cout << "Treap ";
+        else cout << "Tie   ";
+        cout << "\xB3\n";
 
         // getMostPopular
         cout << "\xB3  getMostPopular()    \xB3 " << setw(12) << total_bst_getmostpopular << "   \xB3 "
-            << setw(12) << total_treap_getmostpopular << "   \xB3   ";
-        if (total_bst_getmostpopular < total_treap_getmostpopular) cout << "BST";
-        else if (total_treap_getmostpopular < total_bst_getmostpopular) cout << "Treap";
-        else cout << "Tie";
-        cout << "  \xB3\n";
+            << setw(12) << total_treap_getmostpopular << "   \xB3  ";
+        if (total_bst_getmostpopular < total_treap_getmostpopular) cout << "BST   ";
+        else if (total_treap_getmostpopular < total_bst_getmostpopular) cout << "Treap ";
+        else cout << "Tie   ";
+        cout << "\xB3\n";
 
         // getMostRecent
         cout << "\xB3  getMostRecent(k)    \xB3 " << setw(12) << total_bst_getmostrecent << "   \xB3 "
-            << setw(12) << total_treap_getmostrecent << "   \xB3   ";
-        if (total_bst_getmostrecent < total_treap_getmostrecent) cout << "BST";
-        else if (total_treap_getmostrecent < total_bst_getmostrecent) cout << "Treap";
-        else cout << "Tie";
-        cout << "  \xB3\n";
+            << setw(12) << total_treap_getmostrecent << "   \xB3  ";
+        if (total_bst_getmostrecent < total_treap_getmostrecent) cout << "BST   ";
+        else if (total_treap_getmostrecent < total_bst_getmostrecent) cout << "Treap ";
+        else cout << "Tie   ";
+        cout << "\xB3\n";
 
         cout << "\xC0";
         for (int i = 0; i < 22; i++) cout << "\xC4";
@@ -401,27 +402,27 @@ public:
 
         // addPost avg
         cout << "\xB3  addPost()           \xB3 " << setw(12) << avg_bst_add << "   \xB3 "
-            << setw(12) << avg_treap_add << "   \xB3   ";
-        if (avg_bst_add < avg_treap_add) cout << "BST";
-        else if (avg_treap_add < avg_bst_add) cout << "Treap";
-        else cout << "Tie";
-        cout << "  \xB3\n";
+            << setw(12) << avg_treap_add << "   \xB3  ";
+        if (avg_bst_add < avg_treap_add) cout << "BST   ";
+        else if (avg_treap_add < avg_bst_add) cout << "Treap ";
+        else cout << "Tie   ";
+        cout << "\xB3\n";
 
         // likePost avg
         cout << "\xB3  likePost()          \xB3 " << setw(12) << avg_bst_like << "   \xB3 "
-            << setw(12) << avg_treap_like << "   \xB3   ";
-        if (avg_bst_like < avg_treap_like) cout << "BST";
-        else if (avg_treap_like < avg_bst_like) cout << "Treap";
-        else cout << "Tie";
-        cout << "  \xB3\n";
+            << setw(12) << avg_treap_like << "   \xB3  ";
+        if (avg_bst_like < avg_treap_like) cout << "BST   ";
+        else if (avg_treap_like < avg_bst_like) cout << "Treap ";
+        else cout << "Tie   ";
+        cout << "\xB3\n";
 
         // deletePost avg
         cout << "\xB3  deletePost()        \xB3 " << setw(12) << avg_bst_delete << "   \xB3 "
-            << setw(12) << avg_treap_delete << "   \xB3   ";
-        if (avg_bst_delete < avg_treap_delete) cout << "BST";
-        else if (avg_treap_delete < avg_bst_delete) cout << "Treap";
-        else cout << "Tie";
-        cout << "  \xB3\n";
+            << setw(12) << avg_treap_delete << "   \xB3  ";
+        if (avg_bst_delete < avg_treap_delete) cout << "BST   ";
+        else if (avg_treap_delete < avg_bst_delete) cout << "Treap ";
+        else cout << "Tie   ";
+        cout << "\xB3\n";
 
         cout << "\xC0";
         for (int i = 0; i < 22; i++) cout << "\xC4";
@@ -466,15 +467,15 @@ public:
 
             cout << "\xB3  Tree Height         \xB3 " << setw(14) << bst_height << " \xB3 "
                 << setw(14) << treap_height << " \xB3  ";
-            if (bst_height < treap_height) cout << "BST";
+            if (bst_height < treap_height) cout << " BST ";
             else if (treap_height < bst_height) cout << "Treap";
-            else cout << "Tie";
-            cout << "\xB3\n";
+            else cout << " Tie ";
+            cout << " \xB3\n";
 
             int optimal_height = (num_posts > 0) ? (int)ceil(log2(num_posts + 1)) - 1 : 0;
 
             cout << "\xB3  Optimal Height      \xB3 " << setw(14) << optimal_height
-                << " \xB3 " << setw(14) << optimal_height << " \xB3   N/A   \xB3\n";
+                << " \xB3 " << setw(14) << optimal_height << " \xB3   N/A  \xB3\n";
 
             double bst_balance = (optimal_height > 0) ? (double)bst_height / optimal_height : 0.0;
             double treap_balance = (optimal_height > 0) ? (double)treap_height / optimal_height : 0.0;
@@ -482,10 +483,10 @@ public:
             cout << fixed << setprecision(2);
             cout << "\xB3  Balance Factor      \xB3 " << setw(14) << bst_balance << " \xB3 "
                 << setw(14) << treap_balance << " \xB3  ";
-            if (bst_balance < treap_balance) cout << "BST";
+            if (bst_balance < treap_balance) cout << " BST ";
             else if (treap_balance < bst_balance) cout << "Treap";
-            else cout << "Tie";
-            cout << "\xB3\n";
+            else cout << " Tie ";
+            cout << " \xB3\n";
 
             cout << fixed << setprecision(4);
 
@@ -572,7 +573,7 @@ public:
         {
             cout << "\xB3  \x10 Treap maintains better balance (";
             cout << setprecision(0) << ((1.0 - (double)treap_height / bst_height) * 100);
-            cout << "% shorter)                 \xB3\n";
+            cout << "% shorter)                  \xB3\n";
         }
 
         if (total_treap_make > total_bst_make * 1.2)

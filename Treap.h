@@ -47,8 +47,10 @@ public:
 		}
 
 		Post p(postid, timestamp, score);
-		root = insert(root, p);
-		id_map[postid] = find(root, timestamp, postid);
+		//root = insert(root, p);
+		//id_map[postid] = find(root, timestamp, postid);
+		TreapNode* inserted = insert(root, p);
+		id_map[postid] = inserted;
 		return true;
 	}
 
@@ -92,8 +94,7 @@ public:
 		removeNode(root, timestamp, postid);
 
 		id_map.erase(postid);
-		if (id_map.find(postid) == id_map.end())
-			return true;
+		return true;
 	}
 
 	// Return post with highest popularity (maxheap root).
@@ -115,17 +116,27 @@ public:
 		if (!curr || k <= 0)
 			return;
 
-		if (curr->right)
+		//if (curr->right)
 			helper_getMostRecent(curr->right, most_rec, k);
 		if (k > 0)
 		{
 			most_rec.push_back(curr->data);
 			--k;
 		}
-		if (curr->left && k > 0)
+		//if (curr->left && k > 0)
 			helper_getMostRecent(curr->left, most_rec, k);
 	}
 
+	// Search for a post by (timestamp, postid)
+	TreapNode* searchPost(const long long& timestamp, const string& postid)
+	{
+		if (id_map.find(postid) == id_map.end())	// if id not found
+		{
+			cout << "ERROR: Post ID " << postid << " not found!" << endl;
+			return NULL;
+		}
+		return find(root, timestamp, postid);	// Searching post by timestamp as well to test the actual search time
+	}
 
 	///////////////////////////////////////
 	//                                   //
@@ -175,11 +186,11 @@ public:
 
 	// Composite Key Comparison
 	// Returns true if A comes BEFORE B
-	bool isLess(long long tsA, string idA, long long tsB, string idB) 
+	inline bool isLess(long long tsA, const string& idA, long long tsB, const string& idB)
 	{
-		if (tsA != tsB) 
+		if (tsA != tsB)
 			return tsA < tsB;
-		return idA < idB; // Strict ordering for duplicates
+		return idA < idB;
 	}
 
 	void reheapify(TreapNode*& curr, const long long& timestamp, const string& postid)
@@ -264,22 +275,25 @@ public:
 	{
 		if (!root)
 		{
-			return new TreapNode(p);
+			root = new TreapNode(p);
+			return root;
 		}
+		TreapNode* inserted = nullptr;
+
 		// Composite Key Comparison
 		if (isLess(p.timestamp, p.postid, root->data.timestamp, root->data.postid))
 		{
-			root->left = insert(root->left, p);
+			inserted = insert(root->left, p);
 			if (root->left && root->left->data.score > root->data.score)
 				rightRotation(root);
 		}
 		else
 		{
-			root->right = insert(root->right, p);
+			inserted = insert(root->right, p);
 			if (root->right && root->right->data.score > root->data.score)
 				leftRotation(root);
 		}
-		return root;
+		return inserted;
 	}
 
 	TreapNode* find(TreapNode* root, const long long& key, const string& id)

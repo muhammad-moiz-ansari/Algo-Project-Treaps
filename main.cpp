@@ -6,18 +6,17 @@
 #include "File_Parser.h"
 #include "Timer.h"
 #include "Menu.h"
+#include "Test_Operations.h"
 using namespace std;
 using namespace std::chrono;
 
 //#define MAX_LIMIT 138450000	//5000000
-#define MAX_LIMIT 5000000
+#define MAX_LIMIT 15000000
 #define LARGE_LIMIT 1000000	// Min required for project testing
-#define MED_LIMIT 200000
+#define MED_LIMIT 100000
 #define SMALL_LIMIT 50000
 #define TREE_TESTING 100
 
-long int scan_limit = MAX_LIMIT;
-int scan_option = 4;
 /*
 --- Scan Options ---
 1. MAX_LIMIT
@@ -146,25 +145,23 @@ void getMostRecentUI(T* tree, const int& k)
 
 // 6. SEARCH POST
 template<typename T>
-bool searchPostUI(T* tree, const string& postid)
+bool searchPostUI(T* tree, const string& postid, const long long& timestamp)
 {
 	if (!tree) 
 	{
 		cout << "Error: Tree not initialized!\n";
 		return false;
 	}
-	auto it = tree->id_map.find(postid);
-	if (it == tree->id_map.end())	// if id not found
-	{
-		cout << "ERROR: Post ID " << postid << " not found!" << endl;
-		return false;
-	}
-	// Hashmap key in it->first and value in it->second
-	auto* node = it->second;
+	//auto* node = tree->id_map.find(postid).second;
+
+	// Using timestamp as well to test actual search time
+	auto *node = tree->searchPost(timestamp, postid);
 	cout << "\n--- Post Details ---\n";
 	cout << "ID: " << node->data.postid << endl;
 	cout << "Score: " << node->data.score << endl;
 	cout << "Timestamp: " << node->data.timestamp << endl;
+	if(!node)
+		return false;
 	return true;
 }
 
@@ -174,7 +171,7 @@ double measureSearchTime(BST& bst, vector<string>& post_ids)
 
 	for (const string& id : post_ids)
 	{
-		//bst.find(bst.root, id);  // Assuming you have a find function
+		//bst.find(bst.root, id);
 	}
 
 	auto end = high_resolution_clock::now();
@@ -183,14 +180,14 @@ double measureSearchTime(BST& bst, vector<string>& post_ids)
 
 /////////////////////////////////////////////////
 //                                             //
-//                  Main Func                  //
+//                Main Function                //
 //                                             //
 /////////////////////////////////////////////////
 
 int main()
 {
 	string dataset_path = "dataset/";
-	string zstfilename = "default_set.tgz";
+	string zstfilename = "reddit_subset.tgz";
 	string zstfilepath = dataset_path + zstfilename;
 	string csvfilename = "reddit_subset.csv";
 	string csvfilepath = dataset_path + csvfilename;
@@ -200,6 +197,10 @@ int main()
 	BST* bst = NULL, newBst=NULL;
 	Treap* treap = NULL, newTreap = NULL;
 
+	long int scan_limit = SMALL_LIMIT;
+	int scan_option = 4;
+	double max_time = 100;	// seconds
+	bool do_limit_time = false;
 	
 
 	//////////////////////////////////////////////////////
@@ -269,15 +270,24 @@ int main()
 		{
 			if (!treap)
 			{
-				Timer t_treap_make("Treap - Make Treap");
 				treap = new Treap();
+				Timer t_treap_make("Treap - Make Treap");
+
 				if (dataset_option == 1)
-					parseZST<Treap>(*treap, filepath, scan_limit);
+					parseZST<Treap>(*treap, filepath, scan_limit, total_treap_add, max_time, do_limit_time);
 				else if (dataset_option == 2)
-					parseCSV<Treap>(*treap, filepath, scan_limit);
+					parseCSV<Treap>(*treap, filepath, scan_limit, total_treap_add, max_time, do_limit_time);
 				else
 					treap = new Treap();
-				total_treap_make += t_treap_make.stop();
+
+				total_treap_make += t_treap_make.stop(); // Returns ms
+
+				double make_sec = total_treap_make / 1000.0;
+				double add_sec = total_treap_add / 1000.0;
+
+				cout << "Total Build Time:  " << make_sec << " sec" << endl;
+				cout << "Pure Insert Time:  " << add_sec << " sec" << endl;
+				cout << "File I/O Overhead: " << make_sec - add_sec << " sec" << endl;
 			}
 			else
 			{
@@ -289,15 +299,24 @@ int main()
 		{
 			if (!bst)
 			{
-				Timer t_bst_make("BST - Make BST");
 				bst = new BST();
+				Timer t_bst_make("BST - Make BST");
+
 				if (dataset_option == 1)
-					parseZST<BST>(*bst, filepath, scan_limit);
+					parseZST<BST>(*bst, filepath, scan_limit, total_bst_add, max_time, do_limit_time);
 				else if (dataset_option == 2)
-					parseCSV<BST>(*bst, filepath, scan_limit);
+					parseCSV<BST>(*bst, filepath, scan_limit, total_bst_add, max_time, do_limit_time);
 				else
 					bst = new BST();
+
 				total_bst_make += t_bst_make.stop();
+
+				double make_sec = total_bst_make / 1000.0;
+				double add_sec = total_bst_add / 1000.0;
+
+				cout << "Total Build Time:  " << make_sec << " sec" << endl;
+				cout << "Pure Insert Time:  " << add_sec << " sec" << endl;
+				cout << "File I/O Overhead: " << make_sec - add_sec << " sec" << endl;
 			}
 			else
 			{
@@ -496,29 +515,51 @@ int main()
 					cin >> postid;
 					if (menu_choice == 3 || menu_choice == 5) 
 					{
+						long long temp_timestamp = treap->id_map[postid]->data.timestamp;
 						cout << "\n   (Treap) ";
 						Timer t_treap_search("Treap - Search Post");
-						if(searchPostUI(treap, postid))
+						if(searchPostUI(treap, postid, temp_timestamp))
 							total_treap_search_time += t_treap_search.stop();
 						else
 							t_treap_search.stop();
 					}
 					if (menu_choice == 4 || menu_choice == 5) 
 					{
+						long long temp_timestamp = bst->id_map[postid]->data.timestamp;
 						cout << "\n   (BST)   ";
 						Timer t_bst_search("BST - Search Post");
-						if(searchPostUI(bst, postid))
+						if(searchPostUI(bst, postid, temp_timestamp))
 							total_bst_search_time += t_bst_search.stop();
 						else
 							t_bst_search.stop();
 					}
 					waitForUser();
 				}
+				// OPTION 7: TEST ALL OPERATIONS
+				else if (post_option == 7)
+				{
+					if (menu_choice == 3 || menu_choice == 5)
+					{
+						cout << "\n   (Treap) ";
+						runAllTests<Treap>(treap, total_treap_add, total_treap_like,
+							total_treap_delete, total_treap_getmostpopular,
+							total_treap_getmostrecent, total_treap_search_time);
+						waitForUser();
+					}
+					if (menu_choice == 4 || menu_choice == 5)
+					{
+						cout << "\n   (BST)   ";
+						runAllTests<BST>(bst, total_bst_add, total_bst_like,
+							total_bst_delete, total_bst_getmostpopular,
+							total_bst_getmostrecent, total_bst_search_time);
+						waitForUser();
+					}
+				}
 			}
 		}
 		else if (menu_choice == 6)	// Comparison Analysis
 		{
-			if(!bst)
+			/*if(!bst)
 			{
 				cout << "Error: BST not implemented!\n";
 				waitForUser();
@@ -529,14 +570,14 @@ int main()
 				cout << "Error: Treap not implemented!\n";
 				waitForUser();
 				continue;
-			}
+			}*/
 			Menu::printComparisonAnalysis(
 				(scan_limit <= MAX_LIMIT) ? scan_limit : (bst ? bst->id_map.size() : (treap ? treap->id_map.size() : 0)),
 				total_bst_make, total_bst_add, total_bst_like,
 				total_bst_delete, total_bst_getmostpopular, total_bst_getmostrecent,
 				total_treap_make, total_treap_add, total_treap_like,
 				total_treap_delete, total_treap_getmostpopular, total_treap_getmostrecent,
-				bst->getHeight(), treap->getHeight()
+				bst ? bst->getHeight() : 0, treap ? treap->getHeight() : 0
 			);
 			waitForUser();
 		}

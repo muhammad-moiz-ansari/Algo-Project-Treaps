@@ -1,16 +1,16 @@
 Metric,BST,Treap
-Tree Construction (ms),10.000000,4.000000
-Tree Height,100,15
-Optimal Height,6,6
-Balance Factor,16.666667,2.500000
-Number of Rotations,0,100
-Total addPost (ms),1.000000,4.000000
-Total likePost (ms),0.000000,0.000000
-Total deletePost (ms),0.000000,0.000000
-Total Search (ms),2.000000,11.000000
-getMostPopular (ms),3.000000,11.000000
-getMostRecent (ms),50.000000,54.000000
-Avg addPost (ms),0.010000,0.040000
-Avg likePost (ms),0.000000,0.000000
-Avg deletePost (ms),0.000000,0.000000
-Avg Search (ms),0.020000,0.110000
+Tree Construction (ms),12870.372000,969.240000
+Tree Height,50157,37
+Optimal Height,15,15
+Balance Factor,3343.800000,2.466667
+Number of Rotations,0,52699
+Total addPost (ms),12780.484000,265.100000
+Total likePost (ms),0.538000,1.424000
+Total deletePost (ms),1984.185000,3.219000
+Total Search (ms),1817.666000,1.403000
+getMostPopular (ms),1984.684000,3.360000
+getMostRecent (ms),525.903000,49.799000
+Avg addPost (ms),0.255610,0.005302
+Avg likePost (ms),0.000011,0.000028
+Avg deletePost (ms),0.039684,0.000064
+Avg Search (ms),0.036353,0.000028
