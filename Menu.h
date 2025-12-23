@@ -4,6 +4,8 @@
 #include <windows.h>
 #include <fstream>
 #include <iomanip>
+#include <queue>
+#include <cmath>
 #include "BST.h"
 #include "Treap.h"
 using namespace std;
@@ -176,20 +178,21 @@ public:
             << "\xBA 5. Run both BST & Treap       \xBA\n"
             << "\xBA 6. Get Comparison Analysis    \xBA\n"
             << "\xBA 7. Generate Graph             \xBA\n"
+            << "\xB3 8. Visualize Trees            \xB3\n"
             << "\xBA 0. Exit                       \xBA\n";
         cout << "\xC8";
         for (int i = 0; i < 31; i++) cout << "\xCD";
         cout << "\xBC\n";
-        cout << "  Enter option (0-7): ";
+        cout << "  Enter option (0-8): ";
 		while (true)
 		{
 			int option;
 			cin >> option;
             cout << endl;
-			if (option >= 0 && option <= 7)
+			if (option >= 0 && option <= 8)
 				return option;
 			else
-				cout << "Invalid option! Please enter a number between 0 and 7: ";
+				cout << "Invalid option! Please enter a number between 0 and 8: ";
 		}
 	}
 
@@ -679,4 +682,164 @@ void exportProgressionData(
     file.close();
 
     cout << "\xFE Progression data exported to " << filename << endl;
+}
+
+
+
+// Helper to print spaces
+void printspaces(int n)
+{
+    for (int i = 0; i < n; ++i)
+        cout << " ";
+}
+
+// ---------------------------------------------------------
+//           VISUALIZER FOR BST
+// ---------------------------------------------------------
+
+int getVisualHeight(BSTNode* root) 
+{
+    if (!root) return 0;
+    int l = getVisualHeight(root->left);
+    int r = getVisualHeight(root->right);
+    return (l > r ? l : r) + 1;
+}
+
+void printBST(BSTNode* root)
+{
+    if (!root) return;
+
+    // Create dummy nodes for visualization (Star = *, Space = " ")
+    BSTNode* star_node = new BSTNode(Post("*", 0, 0));
+    BSTNode* space_node = new BSTNode(Post(" ", 0, 0));
+
+    queue<BSTNode*> Q;
+    Q.push(root);
+
+    BSTNode* temp = NULL;
+    int i = 0;
+
+    int h = getVisualHeight(root);
+    int max_nodes = pow(2, h) - 1; // Total nodes in a perfect tree of this height
+
+    int current_level = 0;
+    int nodes_in_level = 1;
+    int nodes_printed = 0;
+
+    while (current_level < h)
+    {
+        // Spacing before first node of the level
+        int space_between = pow(2, h - current_level + 1) - 1;
+        int space_initial = pow(2, h - current_level) - 1;
+
+        printspaces(space_initial);
+
+        for (int j = 0; j < nodes_in_level; j++)
+        {
+            temp = Q.front();
+            Q.pop();
+
+            if (temp) 
+            {
+                string display = temp->data.postid;
+                // Truncate long IDs for cleaner tree visualization
+                if (display.length() > 6)
+                    display = display.substr(0, 6);
+
+                cout << display;
+
+                if (temp->data.postid == "*" || temp->data.postid == " ") {
+                    Q.push(space_node); // Children of empty nodes are empty
+                    Q.push(space_node);
+                }
+                else {
+                    Q.push(temp->left ? temp->left : star_node);
+                    Q.push(temp->right ? temp->right : star_node);
+                }
+            }
+            else {
+                cout << " ";
+                Q.push(NULL); 
+                Q.push(NULL);
+            }
+
+            printspaces(space_between);
+        }
+
+        cout << endl << endl;
+        nodes_in_level *= 2;
+        current_level++;
+    }
+
+    delete star_node;
+    delete space_node;
+}
+
+// ---------------------------------------------------------
+//           VISUALIZER FOR TREAP
+// ---------------------------------------------------------
+
+int getVisualHeight(TreapNode* root) {
+    if (!root) return 0;
+    int l = getVisualHeight(root->left);
+    int r = getVisualHeight(root->right);
+    return (l > r ? l : r) + 1;
+}
+
+void printTreap(TreapNode* root)
+{
+    if (!root) return;
+
+    TreapNode* star_node = new TreapNode(Post("*", 0, 0));
+    TreapNode* space_node = new TreapNode(Post(" ", 0, 0));
+
+    queue<TreapNode*> Q;
+    Q.push(root);
+
+    TreapNode* temp = NULL;
+
+    int h = getVisualHeight(root);
+    int current_level = 0;
+    int nodes_in_level = 1;
+
+    while (current_level < h)
+    {
+        int space_between = pow(2, h - current_level + 1) - 2;
+        int space_initial = pow(2, h - current_level) - 1;
+
+        printspaces(space_initial);
+
+        for (int j = 0; j < nodes_in_level; j++)
+        {
+            temp = Q.front();
+            Q.pop();
+
+            if (temp) 
+            {
+                string display = temp->data.postid;
+                // Truncate long IDs for cleaner tree visualization
+                if (display.length() > 6) 
+                    display = display.substr(0, 6);
+
+                cout << display;
+
+                if (temp->data.postid == "*" || temp->data.postid == " ") 
+                {
+                    Q.push(space_node);
+                    Q.push(space_node);
+                }
+                else 
+                {
+                    Q.push(temp->left ? temp->left : star_node);
+                    Q.push(temp->right ? temp->right : star_node);
+                }
+            }
+            printspaces(space_between);
+        }
+        cout << endl << endl;
+        nodes_in_level *= 2;
+        current_level++;
+    }
+    delete star_node;
+    delete space_node;
 }

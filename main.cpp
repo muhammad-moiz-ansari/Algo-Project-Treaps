@@ -369,10 +369,10 @@ int main()
 				}
 			}
 
-			if (r1 && !bst)
-				bst = new BST();
-			if (r2 && !treap)
+			if (r1 && !treap)
 				treap = new Treap();
+			if (r2 && !bst)
+				bst = new BST();
 
 			int post_option = 1;
 			while (post_option != 0)
@@ -607,6 +607,32 @@ int main()
 				total_bst_search_time, total_treap_search_time,
 				"performance_metrics.csv"
 			);
+			waitForUser();
+		}
+		else if (menu_choice == 8)
+		{
+			if (!bst)
+			{
+				cout << "Error: BST not implemented!\n";
+				waitForUser();
+			}
+			else
+			{
+				cout << "\n------------- BST Structure -------------\n";
+				printBST(bst->root);
+			}
+			if (!treap)
+			{
+				cout << "Error: Treap not implemented!\n";
+				waitForUser();
+			}
+			else
+			{
+				cout << "\n\n\n------------- Treap Structure -------------\n";
+				printTreap(treap->root);
+				cout << endl;
+				
+			}
 			waitForUser();
 		}
 	}
